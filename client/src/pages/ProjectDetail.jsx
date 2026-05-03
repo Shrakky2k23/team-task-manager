@@ -11,6 +11,7 @@ export default function ProjectDetail() {
   const [memberForm, setMemberForm] = useState({ email: "", name: "" });
   const [taskForm, setTaskForm] = useState({ title: "", description: "", dueDate: "", priority: "Medium", assignee: "", assigneeName: "" });
   const [err, setErr] = useState("");
+  const [memberSuccess, setMemberSuccess] = useState("");
 
   const load = async () => {
     const p = await api.get(`/projects/${id}`);
@@ -26,9 +27,14 @@ export default function ProjectDetail() {
   const addMember = async (e) => {
     e.preventDefault();
     try {
+      setErr("");
+      setMemberSuccess("");
       await api.post(`/projects/${id}/members`, { email: memberForm.email, name: memberForm.name });
       setMemberForm({ email: "", name: "" });
-      load();
+      await load();
+      setErr("");
+      setMemberSuccess("Member added successfully!");
+      setTimeout(() => setMemberSuccess(""), 3000);
     } catch (e) { setErr(e.response?.data?.error || "Error"); }
   };
 
@@ -97,6 +103,7 @@ export default function ProjectDetail() {
               <button className="btn">Add member</button>
             </div>
             {err && <div className="error">{err}</div>}
+            {memberSuccess && <div className="success">{memberSuccess}</div>}
           </form>
         )}
       </div>
